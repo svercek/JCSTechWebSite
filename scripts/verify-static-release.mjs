@@ -28,6 +28,19 @@ const article = await readFile(join(root,'insights/ai-instruction-drift.html'),'
 assert(article.includes('property="og:type" content="article"'));
 assert(article.includes('property="article:published_time"'));
 assert(article.includes('rel="canonical" href="https://www.jcstechnologies.com/insights/ai-instruction-drift"'));
+const illustration = registry[0].illustration;
+assert.equal(registry[0].publishedDate,'2026-12-01');
+assert.equal(registry[0].firstPublicDate,'2026-11-29');
+assert(article.includes('property="article:published_time" content="2026-12-01"'));
+assert(article.includes('name="author" content="John C Svercek"'));
+assert(article.includes(`property="og:image" content="https://www.jcstechnologies.com${illustration.sharing.src}"`));
+assert(article.includes('property="og:image:width" content="1200"'));
+assert(article.includes('property="og:image:height" content="627"'));
+assert(article.includes('property="og:image:type" content="image/png"'));
+assert(article.includes('property="og:image:alt"'));
+assert(article.includes('"@type":"Article"') && article.includes('"name":"John C Svercek"'));
+assert(sitemap.includes('<lastmod>2026-11-30</lastmod>') && !sitemap.includes('<lastmod>2026-12-01</lastmod>'));
+for(const image of [illustration.sharing, ...illustration.hero.variants]) assert((await stat(join(root,image.src.slice(1)))).isFile());
 assert((await readFile(join(root,'robots.txt'),'utf8')).includes('Allow: /'));
 // Local static equivalent of cleanUrls + native 404.html. No external requests.
 const server = createServer(async (req,res) => {
@@ -44,7 +57,7 @@ const server = createServer(async (req,res) => {
 await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
 try {
   const base=`http://127.0.0.1:${server.address().port}`;
-  const paths=['/','/traditional-development','/ai-solutions','/insights','/contact','/insights/ai-instruction-drift','/robots.txt','/sitemap.xml'];
+  const paths=['/','/traditional-development','/ai-solutions','/insights','/contact','/insights/ai-instruction-drift','/robots.txt','/sitemap.xml',illustration.sharing.src,...illustration.hero.variants.map(v=>v.src)];
   for(const path of paths) {const response=await fetch(base+path);assert.equal(response.status,200,path);await response.arrayBuffer();console.log('200',path);}
   const excluded=[...absent.map(slug=>`/insights/${slug}`),'/insights/unknown','/admin/login','/admin/thoughts','/api/blog/posts','/api/admin/verify','/api/health','/api/commerce/create-checkout-session'];
   for(const path of excluded){const response=await fetch(base+path);assert.equal(response.status,404,path);assert((await response.text()).includes('Page not found'));console.log('404',path);}

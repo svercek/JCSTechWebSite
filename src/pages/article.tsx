@@ -20,7 +20,12 @@ export default function ArticlePage() {
       <h1 className="text-3xl sm:text-5xl font-bold leading-tight mb-5">{post.title}</h1>
       {post.excerpt && <p className="text-xl leading-relaxed text-muted-foreground mb-5">{post.excerpt}</p>}
       <p className="text-sm">{[post.author, post.draft ? 'Draft preview — not published' : formatDate(post.publishedDate || post.createdAt)].filter(Boolean).join(' · ')}</p>
+      {post.firstPublicDate && <p className="text-xs text-muted-foreground mt-2">First available online {formatDate(post.firstPublicDate)}.</p>}
     </header>
+    {post.illustration && <figure className="mb-10">
+      <img src={post.illustration.hero.src} srcSet={post.illustration.hero.variants.map(variant => `${variant.src} ${variant.width}w`).join(', ')} sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 767px) calc(100vw - 64px), 704px" width={post.illustration.hero.width} height={post.illustration.hero.height} alt={post.illustration.alt} className="block w-full h-auto rounded-lg" decoding="async" fetchPriority="high" />
+      <figcaption aria-hidden="true" className="mt-2 text-sm text-muted-foreground sm:hidden"><span className="font-semibold">{post.illustration.title}.</span> {post.illustration.subtitle}</figcaption>
+    </figure>}
     {headings.length > 3 && <nav aria-label="Article contents" className="mb-10 border-b pb-8"><h2 className="text-xl font-semibold mb-4">In this article</h2><ul className="space-y-2 text-sm">{headings.map((heading, index) => <li key={index} className={heading.level === 3 ? 'pl-4' : ''}><a href={`#${heading.id}`} className="underline underline-offset-2">{heading.title}</a></li>)}</ul></nav>}
     <div className="text-[17px] leading-8 break-words space-y-5">
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={{

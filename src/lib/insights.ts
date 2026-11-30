@@ -8,9 +8,18 @@ export interface InsightPost {
   content: string;
   author: string;
   publishedDate: string | null;
+  firstPublicDate?: string;
+  authorUrl?: string;
   createdAt: string | null;
   updatedAt: string | null;
   draft?: boolean;
+  illustration?: {
+    title: string;
+    subtitle: string;
+    alt: string;
+    hero: { src: string; width: number; height: number; variants: { src: string; width: number }[] };
+    sharing: { src: string; width: number; height: number; type: string };
+  };
 }
 
 export function headingId(title: string) {
@@ -46,13 +55,15 @@ export function articlePath(post: InsightPost) {
 
 export function formatDate(value: string | null) {
   if (!value) return '';
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return new Date(`${value}T12:00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
 export function setPageMetadata(title: string, description: string, canonicalPath: string, article?: InsightPost) {
   document.title = title;
+  const origin = 'https://www.jcstechnologies.com';
+  const image = article?.illustration?.sharing;
   const entries = [
     ['name', 'description', description],
     ['property', 'og:title', article?.title || title],
@@ -60,8 +71,14 @@ export function setPageMetadata(title: string, description: string, canonicalPat
     ['property', 'og:url', `https://www.jcstechnologies.com${canonicalPath}`],
     ['property', 'og:type', article ? 'article' : 'website'],
     ['property', 'og:site_name', 'JCS Technologies'],
-    ['property', 'article:author', article ? 'https://www.linkedin.com/in/johnsvercek' : ''],
+    ['name', 'author', article?.author || ''],
+    ['property', 'article:author', article?.authorUrl || ''],
     ['property', 'article:published_time', article?.publishedDate || ''],
+    ['property', 'og:image', image ? `${origin}${image.src}` : ''],
+    ['property', 'og:image:width', image ? String(image.width) : ''],
+    ['property', 'og:image:height', image ? String(image.height) : ''],
+    ['property', 'og:image:type', image?.type || ''],
+    ['property', 'og:image:alt', article?.illustration?.alt || ''],
   ] as const;
   entries.forEach(([attribute, key, value]) => {
     let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
@@ -76,6 +93,11 @@ export function setPageMetadata(title: string, description: string, canonicalPat
   let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical); }
   canonical.href = `https://www.jcstechnologies.com${canonicalPath}`;
+  let structured = document.head.querySelector<HTMLScriptElement>('script[data-article-schema]');
+  if (article) {
+    if (!structured) { structured = document.createElement('script'); structured.type = 'application/ld+json'; structured.setAttribute('data-article-schema', ''); document.head.append(structured); }
+    structured.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: article.title, description, mainEntityOfPage: `${origin}${canonicalPath}`, datePublished: article.publishedDate, author: { '@type': 'Person', name: article.author, ...(article.authorUrl ? { url: article.authorUrl } : {}) }, ...(article.illustration ? { image: `${origin}${article.illustration.hero.src}` } : {}) });
+  } else structured?.remove();
 }
 
 export function getInsights(): InsightPost[] {

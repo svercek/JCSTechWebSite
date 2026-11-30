@@ -15,12 +15,19 @@ describe('Public Insights pages', () => {
     expect(screen.getAllByRole('link', { name: post.title })).toHaveLength(1);
     expect(screen.getAllByRole('link', { name: 'Read article' })).toHaveLength(1);
     expect(screen.queryByRole('heading', { name: 'Browse articles' })).not.toBeInTheDocument();
+    expect(screen.getByText(/December 1, 2026/)).toBeInTheDocument();
     expect(mock).not.toHaveBeenCalled();
   });
   it('renders the approved article without related unpublished entries', () => {
     render(<MemoryRouter initialEntries={['/insights/ai-instruction-drift']}><Routes><Route path="/insights/:slug" element={<ArticlePage />} /></Routes></MemoryRouter>);
     expect(screen.getByRole('heading', { level: 1, name: post.title })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Related articles' })).not.toBeInTheDocument();
+    expect(screen.getByText(/December 1, 2026/)).toBeInTheDocument();
+    expect(screen.getByText('First available online November 29, 2026.')).toBeInTheDocument();
+    const image = screen.getByRole('img', { name: post.illustration!.alt });
+    expect(image).toHaveAttribute('width', '1440');
+    expect(image).toHaveAttribute('height', '810');
+    expect(image.getAttribute('srcset')).toContain('720w');
   });
   it.each(['17-short-prompts-for-deeper-thinking','first-native-generated-post','drift-defenses-claude-instructions','unknown'])('does not render unavailable article %s', slug => {
     render(<MemoryRouter initialEntries={[`/insights/${slug}`]}><Routes><Route path="/insights/:slug" element={<ArticlePage />} /></Routes></MemoryRouter>);
