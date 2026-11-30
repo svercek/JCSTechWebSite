@@ -1,5 +1,6 @@
-import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom';
-import { Suspense } from 'react';
+import { createBrowserRouter, RouterProvider, Outlet, useLocation } from 'react-router-dom';
+import { Suspense, useEffect } from 'react';
+import { getInsights, setPageMetadata } from './lib/insights';
 import AiroErrorBoundary from '../dev-tools/src/AiroErrorBoundary';
 import RootLayout, { RootLayoutConfig } from './layouts/RootLayout';
 import { routes } from './routes';
@@ -11,6 +12,24 @@ const SpinnerFallback = () => (
     <Spinner />
   </div>
 );
+
+function RouteMetadata() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const path = pathname.replace(/\/$/, '') || '/';
+    const article = getInsights().find(post => `/insights/${post.slug}` === path);
+    const pages: Record<string, [string, string]> = {
+      '/': ['JCS Technologies - AI Solutions & Software Development', 'Enterprise software development and practical AI solutions.'],
+      '/traditional-development': ['Traditional Development | JCS Technologies', 'Enterprise software development and legacy modernization.'],
+      '/ai-solutions': ['AI Solutions | JCS Technologies', 'Practical AI solutions and enterprise engineering.'],
+      '/insights': ['Practical AI and Engineering Insights | JCS Technologies', 'Articles on AI reliability, instruction drift, prompt engineering, and practical AI development by John Svercek.'],
+      '/contact': ['Contact | JCS Technologies', 'Contact John Svercek at JCS Technologies.'],
+    };
+    const [title, description] = article ? [`${article.title} | JCS Technologies`, article.excerpt || article.title] : pages[path] || ['Page not found | JCS Technologies', 'This page is no longer available or does not exist.'];
+    setPageMetadata(title, description, path, article);
+  }, [pathname]);
+  return null;
+}
 
 /**
  * Centralized header configuration for the entire site
@@ -56,6 +75,7 @@ const router = createBrowserRouter([
       <AiroErrorBoundary>
         <Suspense fallback={<SpinnerFallback />}>
           <ScrollToTop />
+          <RouteMetadata />
           <RootLayout config={{ header: headerConfig, footer: footerConfig }}>
             <Outlet />
           </RootLayout>
@@ -64,6 +84,7 @@ const router = createBrowserRouter([
     ) : (
       <Suspense fallback={<SpinnerFallback />}>
         <ScrollToTop />
+        <RouteMetadata />
         <RootLayout config={{ header: headerConfig, footer: footerConfig }}>
           <Outlet />
         </RootLayout>

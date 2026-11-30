@@ -29,7 +29,6 @@ export function articleHeadings(content: string) {
 
 export const reliabilitySeries = [
   { slug: 'ai-instruction-drift', title: 'When AI Stops Following Your Rules: Understanding and Detecting Instruction Drift', part: 1 },
-  { slug: 'drift-defenses-claude-instructions', title: 'Drift Defenses in Practice: How My Claude Instructions Work', part: 2 },
 ] as const;
 
 export function seriesPart(post: InsightPost) {
@@ -38,8 +37,6 @@ export function seriesPart(post: InsightPost) {
 
 export function categoryFor(post: InsightPost) {
   if (seriesPart(post)) return 'AI Reliability';
-  if (/17 short prompts/i.test(post.title)) return 'Prompt Engineering';
-  if (/first native generated post/i.test(post.title)) return 'AI Product Development';
   return 'Other Insights';
 }
 
@@ -54,39 +51,33 @@ export function formatDate(value: string | null) {
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
-export function setPageMetadata(title: string, description: string, canonicalPath: string) {
-  const previousTitle = document.title;
+export function setPageMetadata(title: string, description: string, canonicalPath: string, article?: InsightPost) {
   document.title = title;
   const entries = [
     ['name', 'description', description],
-    ['property', 'og:title', title],
+    ['property', 'og:title', article?.title || title],
     ['property', 'og:description', description],
     ['property', 'og:url', `https://www.jcstechnologies.com${canonicalPath}`],
+    ['property', 'og:type', article ? 'article' : 'website'],
+    ['property', 'og:site_name', 'JCS Technologies'],
+    ['property', 'article:author', article ? 'https://www.linkedin.com/in/johnsvercek' : ''],
+    ['property', 'article:published_time', article?.publishedDate || ''],
   ] as const;
-  const undo = entries.map(([attribute, key, value]) => {
+  entries.forEach(([attribute, key, value]) => {
     let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
-    const previous = element?.content;
+    if (!value) { element?.remove(); return; }
     if (!element) {
       element = document.createElement('meta');
       element.setAttribute(attribute, key);
       document.head.append(element);
     }
     element.content = value;
-    return () => { if (previous === undefined) element?.remove(); else if (element) element.content = previous; };
   });
-  return () => { document.title = previousTitle; undo.forEach(restore => restore()); };
+  let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical); }
+  canonical.href = `https://www.jcstechnologies.com${canonicalPath}`;
 }
 
-export async function fetchInsights(signal?: AbortSignal): Promise<InsightPost[]> {
-  const posts = new Map<string, InsightPost>(publishedInsights.map(post => [post.slug, post]));
-  try {
-    const response = await fetch('/api/blog/posts?published=true', { signal });
-    if (!response.ok) throw new Error('Unable to load articles');
-    const data: unknown = await response.json();
-    if (!Array.isArray(data)) throw new Error('Unexpected article response');
-    data.filter((post): post is InsightPost => Boolean(post && typeof post.slug === 'string' && typeof post.title === 'string' && typeof post.content === 'string' && post.published !== false)).forEach(post => posts.set(post.slug, post));
-  } catch (error) {
-    if (signal?.aborted || !posts.size) throw error;
-  }
-  return [...posts.values()].sort((a, b) => (new Date(b.publishedDate || b.createdAt || 0).getTime() - new Date(a.publishedDate || a.createdAt || 0).getTime()));
+export function getInsights(): InsightPost[] {
+  return publishedInsights.filter(post => !post.draft).sort((a, b) => new Date(b.publishedDate || b.createdAt || 0).getTime() - new Date(a.publishedDate || a.createdAt || 0).getTime());
 }

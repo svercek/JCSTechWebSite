@@ -43,7 +43,7 @@ export default function RootLayout({ children, config = {} }: RootLayoutProps) {
   return (
     <Website>
       {config.header && <Header config={config.header} />}
-      {children}
+      <main id="main-content" className="flex-1">{children}</main>
       {config.footer && <Footer config={config.footer} />}
     </Website>
   );

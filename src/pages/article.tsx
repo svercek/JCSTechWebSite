@@ -1,28 +1,14 @@
-import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { articlePath, fetchInsights, formatDate, seriesPart, categoryFor, setPageMetadata, headingId, articleHeadings, type InsightPost } from '@/lib/insights';
+import { articlePath, getInsights, formatDate, seriesPart, categoryFor, headingId, articleHeadings } from '@/lib/insights';
 
 export default function ArticlePage() {
   const { slug } = useParams();
-  const [posts, setPosts] = useState<InsightPost[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const posts = getInsights();
   const post = posts.find(item => item.slug === slug);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchInsights(controller.signal).then(setPosts).catch(() => { if (!controller.signal.aborted) setError(true); }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    if (!post) return;
-    return setPageMetadata(`${post.title} | JCS Technologies`, post.excerpt || post.title, articlePath(post));
-  }, [post]);
-
-  if (loading || error || !post) return <div className="max-w-3xl mx-auto px-5 py-16"><Link to="/insights" className="underline">← Back to Insights</Link><p className="my-8" role="status">{loading ? 'Loading article…' : error ? 'Article temporarily unavailable.' : 'Article not found.'}</p></div>;
+  if (!post) return <div className="max-w-3xl mx-auto px-5 py-16"><h1 className="text-3xl font-bold mb-6">Article not found</h1><Link to="/insights" className="underline">← Back to Insights</Link></div>;
 
   const part = seriesPart(post);
   const headings = articleHeadings(post.content);

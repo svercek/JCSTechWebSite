@@ -3,26 +3,35 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import InsightsPage from './insights';
 import ArticlePage from './article';
-import { reliabilitySeries, type InsightPost } from '@/lib/insights';
+import ContactPage from './contact';
+import { getInsights } from '@/lib/insights';
 
-const posts: InsightPost[] = reliabilitySeries.map(item => ({ id: item.part, slug: item.slug, title: item.title, excerpt: 'Example summary', content: '## Example heading\n\nExample body.\n\n| Name | Value |\n| --- | --- |\n| Example | A |', author: 'John C Svercek', publishedDate: '2026-11-29T12:00:00Z', createdAt: null, updatedAt: null }));
-
+const post = getInsights()[0];
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
-
 describe('Public Insights pages', () => {
-  it('links to each published series article', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => posts }));
+  it('lists only the approved article once, without filters or API access', () => {
+    const mock = vi.fn(); vi.stubGlobal('fetch', mock);
     render(<MemoryRouter><InsightsPage /></MemoryRouter>);
-    expect(await screen.findAllByRole('link', { name: posts[0].title })).toHaveLength(2);
-    expect(screen.getAllByRole('link', { name: 'Read article' })[0]).toHaveAttribute('href', '/insights/ai-instruction-drift');
+    expect(screen.getAllByRole('link', { name: post.title })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: 'Read article' })).toHaveLength(1);
+    expect(screen.queryByRole('heading', { name: 'Browse articles' })).not.toBeInTheDocument();
+    expect(mock).not.toHaveBeenCalled();
   });
-  it('renders a direct article URL with author, Markdown and related article', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => posts }));
+  it('renders the approved article without related unpublished entries', () => {
     render(<MemoryRouter initialEntries={['/insights/ai-instruction-drift']}><Routes><Route path="/insights/:slug" element={<ArticlePage />} /></Routes></MemoryRouter>);
-    expect(await screen.findByRole('heading', { level: 1, name: posts[0].title })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Example heading' })).toBeInTheDocument();
-    expect(screen.getByRole('table')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Connect on LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/johnsvercek');
-    expect(screen.getByRole('link', { name: posts[1].title })).toHaveAttribute('href', '/insights/drift-defenses-claude-instructions');
+    expect(screen.getByRole('heading', { level: 1, name: post.title })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Related articles' })).not.toBeInTheDocument();
+  });
+  it.each(['17-short-prompts-for-deeper-thinking','first-native-generated-post','drift-defenses-claude-instructions','unknown'])('does not render unavailable article %s', slug => {
+    render(<MemoryRouter initialEntries={[`/insights/${slug}`]}><Routes><Route path="/insights/:slug" element={<ArticlePage />} /></Routes></MemoryRouter>);
+    expect(screen.getByRole('heading', { name: 'Article not found' })).toBeInTheDocument();
+  });
+  it('offers direct contact links with no form or promises', () => {
+    const { container } = render(<MemoryRouter><ContactPage /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'info@jcstechnologies.com' })).toHaveAttribute('href', 'mailto:info@jcstechnologies.com');
+    expect(screen.getByRole('link', { name: '813-731-4673' })).toHaveAttribute('href', 'tel:+18137314673');
+    expect(screen.getByRole('link', { name: 'Connect with John Svercek' })).toHaveAttribute('href', 'https://www.linkedin.com/in/johnsvercek');
+    expect(container.querySelector('form')).toBeNull();
+    expect(screen.queryByText(/within 24 hours|Monday - Friday/i)).not.toBeInTheDocument();
   });
 });

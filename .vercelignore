@@ -1,0 +1,7 @@
+JCSTechWebSite-vercel-api.tar/
+airo-secrets/
+drizzle/
+.api/
+*.local
+*.docx
+.env*

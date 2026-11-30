@@ -113,6 +113,7 @@ export default function HeaderPattern({ config = {}, className }: HeaderPatternP
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className="md:hidden p-2 hover:bg-accent rounded-md transition-colors"
           aria-label="Toggle menu"
+          aria-expanded={isMobileMenuOpen}
         >
           {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>

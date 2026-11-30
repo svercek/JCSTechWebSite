@@ -4,7 +4,6 @@ import path from "path";
 import sourceMapperPlugin from "./source-mapper/src/index";
 import { devToolsPlugin } from "./dev-tools/src/vite-plugin";
 import { fullStoryPlugin } from "./fullstory-plugin";
-import apiRoutes from "vite-plugin-api-routes";
 
 const allowedHosts: string[] = [];
 if (process.env.FRONTEND_DOMAIN) {
@@ -31,12 +30,6 @@ export default defineConfig(({ mode }) => ({
 				plugins: [sourceMapperPlugin],
 			},
 		}),
-		apiRoutes({
-			mode: "isolated",
-			configure: "src/server/configure.js",
-			dirs: [{ dir: "./src/server/api", route: "" }],
-			forceRestart: mode === "development",
-		}),
 		...(mode === "development"
 			? [devToolsPlugin() as Plugin, fullStoryPlugin()]
 			: []),
@@ -45,7 +38,6 @@ export default defineConfig(({ mode }) => ({
 	resolve: {
 		alias: {
 			nothing: "/src/fallbacks/missingModule.ts",
-			"@/api": path.resolve(__dirname, "./src/server/api"),
 			"@": path.resolve(__dirname, "./src"),
 		},
 	},
@@ -67,6 +59,8 @@ export default defineConfig(({ mode }) => ({
 	},
 
 	build: {
+		outDir: "dist/client",
+		emptyOutDir: true,
 		rollupOptions: {
 			// No external dependencies - bundle everything
 		},

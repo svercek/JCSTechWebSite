@@ -8,8 +8,6 @@ const AISolutionsPage = lazy(() => import('./pages/ai-solutions'));
 const ThoughtsPage = lazy(() => import('./pages/insights'));
 const ArticlePage = lazy(() => import('./pages/article'));
 const ContactPage = lazy(() => import('./pages/contact'));
-const ThoughtsAdminPage = lazy(() => import('./pages/admin/blog'));
-const AdminLoginPage = lazy(() => import('./pages/admin/login'));
 const NotFoundPage = lazy(() => import('./pages/_404'));
 
 export const routes: RouteObject[] = [
@@ -40,14 +38,6 @@ export const routes: RouteObject[] = [
   {
     path: '/contact',
     element: <ContactPage />,
-  },
-  {
-    path: '/admin/login',
-    element: <AdminLoginPage />,
-  },
-  {
-    path: '/admin/thoughts',
-    element: <ThoughtsAdminPage />,
   },
   {
     path: '*',
