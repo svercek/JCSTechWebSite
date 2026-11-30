@@ -51,6 +51,8 @@ export default function HeaderPattern({ config = {}, className }: HeaderPatternP
     actions
   } = config;
 
+  const isActive = (href: string) => location.pathname === href || (href !== '/' && location.pathname.startsWith(`${href}/`));
+
   const renderLogo = () => (
     <Link
       to={logo.href || '/'}
@@ -77,7 +79,7 @@ export default function HeaderPattern({ config = {}, className }: HeaderPatternP
             rel={item.external ? "noopener noreferrer" : undefined}
             className={cn(
               "text-sm font-medium transition-colors hover:text-primary",
-              location.pathname === item.href
+                isActive(item.href)
                 ? "text-foreground"
                 : "text-muted-foreground"
             )}
@@ -90,7 +92,7 @@ export default function HeaderPattern({ config = {}, className }: HeaderPatternP
             to={item.href}
             className={cn(
               "text-sm font-medium transition-colors hover:text-primary",
-              location.pathname === item.href
+              isActive(item.href)
                 ? "text-foreground"
                 : "text-muted-foreground"
             )}
@@ -127,7 +129,7 @@ export default function HeaderPattern({ config = {}, className }: HeaderPatternP
                     rel={item.external ? "noopener noreferrer" : undefined}
                     className={cn(
                       "text-sm font-medium transition-colors hover:text-primary py-2",
-                      location.pathname === item.href
+                      isActive(item.href)
                         ? "text-foreground"
                         : "text-muted-foreground"
                     )}
@@ -141,7 +143,7 @@ export default function HeaderPattern({ config = {}, className }: HeaderPatternP
                     to={item.href}
                     className={cn(
                       "text-sm font-medium transition-colors hover:text-primary py-2",
-                      location.pathname === item.href
+                      isActive(item.href)
                         ? "text-foreground"
                         : "text-muted-foreground"
                     )}

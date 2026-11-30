@@ -4,6 +4,10 @@
   "framework": null,
   "rewrites": [
     {
+      "source": "/insights/ai-instruction-drift",
+      "destination": "/insights/ai-instruction-drift.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

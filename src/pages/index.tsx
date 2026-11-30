@@ -51,6 +51,14 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="py-12 bg-muted border-b">
+        <div className="container mx-auto px-4 text-center max-w-4xl">
+          <h2 className="text-3xl font-bold mb-4">Practical AI Reliability</h2>
+          <p className="text-lg text-muted-foreground mb-6">Explore instruction drift, model behavior, and practical approaches to evaluating and improving AI reliability in our Insights series.</p>
+          <Button asChild><Link to="/insights">Explore the series <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+        </div>
+      </section>
+
       {/* Company Overview */}
       <section className="py-16 bg-background">
         <div className="container mx-auto px-4">
@@ -143,8 +151,8 @@ export default function HomePage() {
                   your business.
                 </p>
                 <Button asChild variant="outline" className="w-full">
-                  <Link to="/thoughts">
-                    Read My Thoughts <ArrowRight className="ml-2 h-4 w-4" />
+                  <Link to="/insights">
+                    Read Insights <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
               </CardContent>

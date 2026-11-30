@@ -116,7 +116,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <h3 className="font-semibold mb-1">Phone</h3>
-                        <p className="text-muted-foreground">(555) 123-4567</p>
+                        <a href="tel:+18137314673" className="text-primary hover:underline">813-731-4673</a>
                         <p className="text-sm text-muted-foreground mt-1">Monday - Friday, 9am - 5pm EST</p>
                       </div>
                     </div>
@@ -131,7 +131,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <h3 className="font-semibold mb-1">Location</h3>
-                        <p className="text-muted-foreground">Madison, Wisconsin</p>
+                        <p className="text-muted-foreground">New Bern, NC</p>
                         <p className="text-sm text-muted-foreground mt-1">Serving clients nationwide</p>
                       </div>
                     </div>
@@ -146,7 +146,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <h3 className="font-semibold mb-1">LinkedIn</h3>
-                        <a href="#" className="text-primary hover:underline">
+                        <a href="https://www.linkedin.com/in/johnsvercek" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                           Connect with John Svercek
                         </a>
                         <p className="text-sm text-muted-foreground mt-1">30+ years of enterprise experience</p>
